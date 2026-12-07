@@ -9,6 +9,8 @@ It then looks up each name in DNS and records which network owns each IP
 address. After that it checks for a few common problems and can draw
 everything as a graph.
 
+Live demo: https://choochootrain23.github.io/surfacemap/ (graphs built from the test data).
+
 It only reads public records. It doesn't scan ports, request web pages or
 guess names.
 
