@@ -24,15 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: pip install -e .
-      - name: Build the demo pages from the test data
-        run: |
-          mkdir -p public
-          cp site/index.html public/
-          surfacemap scan acme.example --replay tests/fixtures/acme --now 2026-12-07T12:00:00Z -o w1.json > public/acme-report.txt
-          surfacemap scan acme.example --replay tests/fixtures/acme-week2 --now 2026-12-14T12:00:00Z -o w2.json > /dev/null
-          surfacemap graph w1.json -o public/acme.html
-          surfacemap graph w2.json -o public/acme-week2.html
-          surfacemap diff w1.json w2.json > public/diff.txt || test $? -eq 1
+      - name: Build the site (web scanner and example pages)
+        run: python site/build.py public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

@@ -18,7 +18,7 @@ so no real company is ever named in the repo.
 `--save-raw` writes. **A real capture drops in unchanged.** That's the
 record/replay pattern, and the main answer to "your fixtures are synthetic".
 
-## What the tests prove (112 tests, < 1 s, no network)
+## What the tests prove (123 Python tests + 11 Node tests, about 1 s, no network)
 
 | File | Proves |
 |---|---|
@@ -31,6 +31,12 @@ record/replay pattern, and the main answer to "your fixtures are synthetic".
 | test_diff | Week 1 vs 2, finding identity, wrong domain |
 | test_graph | Edges, XSS payloads, CSP hashes, DOT quoting |
 | test_cli | Every command and exit code |
+
+## The web version's tests
+- `tests/web/scanner.test.mjs` (Node): DNS-over-HTTPS parsing, retries, IP
+  sorting, time zones, and the "Illegal invocation" fetch bug (see 7-web.md)
+- `tests/test_web_parity.py`: the browser scanner and the Python package must
+  produce identical snapshots and graphs for both fixtures
 
 ## Did the tests test anything? (mutation checks)
 Break the code on purpose and watch tests fail:

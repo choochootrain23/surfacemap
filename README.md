@@ -9,7 +9,10 @@ It then looks up each name in DNS and records which network owns each IP
 address. After that it checks for a few common problems and can draw
 everything as a graph.
 
-Live demo: https://choochootrain23.github.io/surfacemap/ (graphs built from the test data).
+**Try it in your browser:** https://choochootrain23.github.io/surfacemap/
+
+Type a domain or a website address and it maps it right in the page. There's
+also a command-line tool with the same checks, plus snapshots and diffs.
 
 It only reads public records. It doesn't scan ports, request web pages or
 guess names.
@@ -87,11 +90,34 @@ replay the scan later.
 The graph is one HTML file. It makes no network requests, and its
 Content-Security-Policy only allows its own script to run.
 
+## The web version
+
+The page in `site/` runs the same scan in the browser. `site/scanner.js` is a
+JavaScript copy of the Python code. A browser can't send DNS queries itself,
+so it uses Google Public DNS over HTTPS (`dns.google/resolve`) instead. Both
+crt.sh and dns.google allow requests from other websites, so nothing needs a
+server of its own and GitHub Pages can host it.
+
+Having two copies of the logic could let them drift apart, so a test runs both
+on the same test data and fails unless the results are identical
+(`tests/test_web_parity.py`, needs Node.js).
+
+A scan of python.org (74 names) takes about 45 seconds in the browser. Big
+domains are cut at 300 names. You can download a scan as a snapshot and use it
+with `surfacemap report`, `graph` or `diff`.
+
+To run the site locally:
+
+```bash
+python site/build.py out/public
+python -m http.server 8000 --directory out/public
+```
+
 ## Please be careful
 
-Only run live scans against domains you own or have permission to test. If
-you find a possible takeover, report it to the owner. Don't claim the
-resource to prove it.
+Reading public records is fine for any domain. Anything more, like probing
+servers, needs the owner's permission. If you find a possible takeover,
+report it to the owner. Don't claim the resource to prove it.
 
 ## Limitations
 
@@ -100,8 +126,12 @@ resource to prove it.
   check.
 - Cloud providers change their rules. Check the list on can-i-take-over-xyz
   before reporting anything.
-- All test data uses reserved names and documentation IP ranges. So far I've
-  run one live scan, against `example.com`.
+- crt.sh is free and often busy. Scans sometimes fail and need a retry.
+- crt.sh can lag a little behind new certificates, so SM-006 and SM-007 can
+  fire on a host that was renewed in the last day or two.
+- All test data uses reserved names and documentation IP ranges. I've checked
+  live scans against `example.com` (command line and browser) and `python.org`
+  (browser).
 
 ## Next
 

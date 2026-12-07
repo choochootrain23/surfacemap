@@ -68,6 +68,19 @@ Cover the answer, say yours out loud, then compare.
 > and WHOIS checks so SM-002 can tell whether a dangling target's domain can
 > be registered.
 
+**Q: How does the website version work without a server?**
+> GitHub Pages only serves files, so the scan runs in the visitor's browser.
+> DNS goes over HTTPS to Google's JSON API, because a page can't send DNS
+> packets. That only works because crt.sh and dns.google send CORS headers;
+> I checked that before writing any code. The logic is a JavaScript port, and a
+> parity test runs both versions on the same data and requires identical output.
+
+**Q: Tell me about a bug your tests missed.**
+> The browser version passed every Node test but failed every DNS lookup in a
+> real browser. I'd stored fetch on an object and called it as a method;
+> browsers throw "Illegal invocation" for that and Node doesn't. I fixed it and
+> added a test with a fake fetch that behaves like the browser's.
+
 ## Questions to ask them
 - How do you track your external attack surface today, and who owns a new subdomain?
 - How fast does a CT alert for one of your domains reach someone?

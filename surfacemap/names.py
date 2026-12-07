@@ -31,9 +31,29 @@ def in_scope(name: str, domain: str) -> bool:
 
 def validate_domain(domain: str) -> str:
     d = normalize(domain)
-    if not is_hostname(d) or "." not in d:
+    # A top-level domain is never all digits, which also rejects IP addresses.
+    if not is_hostname(d) or "." not in d or d.rsplit(".", 1)[1].isdigit():
         raise ValueError(f"not a valid domain name: {domain!r}")
     return d
+
+
+def domain_from_input(text: str) -> str:
+    """Accept a domain or a website address.
+
+    "https://www.example.com/page?x=1" -> "example.com". The leading "www."
+    is dropped because the scan covers all subdomains of the rest anyway.
+    """
+    text = text.strip()
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    for sep in "/?#":
+        text = text.split(sep, 1)[0]
+    text = text.rsplit("@", 1)[-1]   # user:password@host
+    text = text.split(":", 1)[0]     # host:port
+    host = normalize(text)
+    if host.startswith("www."):
+        host = host[4:]
+    return validate_domain(host)
 
 
 def sort_key(name: str) -> tuple[str, ...]:

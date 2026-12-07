@@ -2,49 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://crt.sh https://dns.google; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>surfacemap demo</title>
-<style>
-body{max-width:720px;margin:40px auto;padding:0 16px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827}
-code{background:#f3f4f6;padding:1px 4px;border-radius:3px}
-li{margin-bottom:6px}
-table{border-collapse:collapse;margin:8px 0 16px}
-th,td{border:1px solid #e5e7eb;padding:6px 10px;text-align:left;vertical-align:top}
-th{background:#f9fafb}
-.note{color:#4b5563}
-</style>
+<title>surfacemap: map a domain's subdomains</title>
+<link rel="stylesheet" href="graph-view.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<h1>surfacemap demo</h1>
+<header>
+  <h1>surfacemap</h1>
+  <form id="scan-form" autocomplete="off">
+    <input id="domain" name="domain" type="text" placeholder="example.com or https://www.example.com" aria-label="Domain or website" required>
+    <button id="scan-button" type="submit">Scan</button>
+    <button id="demo-button" type="button" class="secondary">Show demo data</button>
+    <button id="download-button" type="button" class="secondary" hidden>Download snapshot</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+</header>
 
-<p>surfacemap lists a domain's subdomains, checks where each one points, and
-flags problems such as subdomain takeovers. It draws the result as a graph.</p>
+<section id="intro">
+  <h2>Map a domain's subdomains from public records</h2>
+  <p>Type a domain or a website address. surfacemap will:</p>
+  <ol>
+    <li>find its subdomains in Certificate Transparency logs (every public HTTPS certificate is logged there),</li>
+    <li>look up where each one points in DNS, and which network owns each address,</li>
+    <li>flag problems, such as a record pointing at a deleted cloud app that anyone could take over,</li>
+    <li>draw it all as a graph you can click through.</li>
+  </ol>
+  <p class="muted">It only reads public records and never contacts the domain's web servers. Your browser
+  sends the domain to crt.sh and each lookup to Google Public DNS. Nothing goes to this site.
+  Large domains are cut at 300 names, and crt.sh is sometimes slow or busy.</p>
+  <p class="muted">Reading public records is fine for any domain. Anything more, like probing servers,
+  needs the owner's permission. If you find a possible takeover, report it to the owner; don't claim
+  the resource to prove it.</p>
+  <p><a href="examples.html">Example scans and a before/after comparison</a> &middot;
+  <a href="https://github.com/choochootrain23/surfacemap">Source code and the command-line tool</a></p>
+</section>
 
-<p class="note">All data on this page is made up. The domain <code>acme.example</code>
-doesn't exist; it's test data from the repo.</p>
+<main id="results" hidden>
+  <svg id="graph" role="img" aria-label="Graph of hosts, addresses and networks"></svg>
+  <aside>
+    <p id="summary"></p>
+    <ul id="legend"></ul>
+    <h2>Selected</h2>
+    <div id="details"></div>
+    <h2>Findings</h2>
+    <ol id="findings"></ol>
+  </aside>
+</main>
 
-<h2>Scan 1: what the domain looks like today</h2>
-<ul>
-<li><a href="acme.html">Interactive graph</a>. Click a node or a finding in the list. Drag to move, scroll to zoom.</li>
-<li><a href="acme-report.txt">Text report</a></li>
-</ul>
-
-<h2>Scan 2: the same domain, one week later</h2>
-<p>A security team would scan its domains on a schedule and only look at what
-changed. To show that, the second scan has four changes built in:</p>
-<table>
-<tr><th>Host</th><th>Scan 1</th><th>Scan 2</th></tr>
-<tr><td><code>legacy</code></td><td>Points at a deleted Azure app, so anyone could take it over</td><td>DNS record removed. Fixed.</td></tr>
-<tr><td><code>www</code></td><td>Hosted on EDGECDN</td><td>Moved to CLOUDSTORE</td></tr>
-<tr><td><code>shop.eu</code></td><td>Certificate expires in 5 days</td><td>Not renewed, so it expired</td></tr>
-<tr><td><code>beta</code></td><td>Doesn't exist</td><td>New host appeared</td></tr>
-</table>
-<ul>
-<li><a href="diff.txt">What changed</a>: the output of <code>surfacemap diff</code></li>
-<li><a href="acme-week2.html">Interactive graph of scan 2</a></li>
-</ul>
-
-<p><a href="https://github.com/choochootrain23/surfacemap">Source code and instructions on GitHub</a></p>
+<script src="graph-view.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

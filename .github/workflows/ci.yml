@@ -20,7 +20,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install
         run: pip install -e ".[dev]"
-      - name: Tests (offline)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Tests (offline; includes the web scanner and Python/JS parity)
         run: pytest -q
       - name: Replay scan, graph and diff
         run: |
@@ -28,6 +31,7 @@ jobs:
           surfacemap scan acme.example --replay tests/fixtures/acme-week2 --now 2026-12-14T12:00:00Z -o w2.json
           surfacemap graph w1.json -o graph.html
           surfacemap diff w1.json w2.json || test $? -eq 1
+          python site/build.py public
       - name: Fixtures match their generator
         run: |
           python tests/fixtures/build_acme.py

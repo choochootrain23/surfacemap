@@ -11,6 +11,7 @@ in an interview. Read them in order, and run the commands as you go.
 | 4 | [4-graph-and-diff.md](4-graph-and-diff.md) | The graph model, the force layout, safe HTML from untrusted data, monitoring with diff |
 | 5 | [5-testing.md](5-testing.md) | Record/replay fixtures, exact-match tests, mutation checks, CI |
 | 6 | [6-interview-qa.md](6-interview-qa.md) | Questions and model answers |
+| 7 | [7-web.md](7-web.md) | The browser version: DNS over HTTPS, CORS, keeping two copies identical, a browser-only bug |
 
 ## How to study
 1. Read a note, then the code it points at.

@@ -19,5 +19,8 @@ surfacemap = "surfacemap.cli:main"
 [tool.setuptools]
 packages = ["surfacemap"]
 
+[tool.setuptools.package-data]
+surfacemap = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

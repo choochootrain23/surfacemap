@@ -11,7 +11,7 @@ from pathlib import Path
 from .ct import CTError, fetch_crtsh
 from .diff import diff_snapshots, has_changes, render_diff
 from .graph import build_graph, to_dot, to_html
-from .names import validate_domain
+from .names import domain_from_input
 from .report import render_report
 from .resolver import CachingResolver, DnsPythonResolver, ReplayResolver
 from .scan import scan
@@ -26,7 +26,7 @@ def _error(message: str) -> int:
 
 def cmd_scan(args) -> int:
     try:
-        domain = validate_domain(args.domain)
+        domain = domain_from_input(args.domain)
     except ValueError as exc:
         return _error(str(exc))
     if args.now:
@@ -110,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("scan", help="find and resolve a domain's hosts, then write a snapshot")
-    s.add_argument("domain")
+    s.add_argument("domain", help="a domain or website address, e.g. example.com or https://www.example.com")
     s.add_argument("-o", "--output", help="snapshot file (default: DOMAIN_TIME.json)")
     source = s.add_mutually_exclusive_group()
     source.add_argument("--save-raw", metavar="DIR", help="also save the raw crt.sh and DNS answers")
